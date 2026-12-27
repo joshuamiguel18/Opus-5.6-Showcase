@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shadows, wind, rockets</title>
+<meta name="claude:search" content="A playable showcase made in code with three toys. A floating cloud of blue cubes casts one word on a pink wall, another on a yellow wall and a heart on the floor, for any two words typed in. A wind tunnel blows striped ink round anything drawn in it and measures the push. A field of 144 rockets teaches itself to land by trial and error. Also: shadow art, ambigram sculpture, fluid simulation, aerodynamics toy, neuroevolution, machine learning demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:light}
+body{--ink:#1c0b2e;margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-stretch:118%;font-weight:850;line-height:1.05;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(33px,4.4vw,52px)}h2{font-size:clamp(31px,4vw,48px)}h3{font-size:22px}
+p{margin:0;max-width:60ch;text-wrap:pretty}canvas{display:block}[hidden]{display:none!important}
+button,input,select{font:700 16px/1.2 Archivo,"Segoe UI",system-ui,sans-serif;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:0;border-radius:4px;background:var(--btn,#1f35d6);color:var(--btnInk,#fff);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.quiet{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button[aria-pressed=true]{background:var(--on,#1c0b2e);color:var(--onInk,#fff);box-shadow:none}
+:focus-visible{outline:3px solid var(--focus,#1c0b2e);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.lab{font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;border:0;margin:0;padding:0;border-radius:4px;box-shadow:inset 0 0 0 2px var(--line,var(--ink))}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}.seg span{display:grid;place-items:center;min-height:44px;padding:4px 15px;font-weight:700;font-size:16px;border-radius:4px}
+.seg input:checked+span{background:var(--on,#1c0b2e);color:var(--onInk,#fff)}.seg input:focus-visible+span{outline:3px solid var(--focus,#1c0b2e);outline-offset:2px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--rail,#1c0b2e40)}input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:var(--rail,#1c0b2e40)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--knob,#1c0b2e);border:0}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--knob,#1c0b2e);border:0}
+.slide{display:grid;gap:0;font-weight:700}.slide b{font-weight:700}
+.wrap{width:min(1240px,100% - max(10vw,32px));margin-inline:auto}
+.none{position:absolute;inset:40% 0 auto;text-align:center;margin-inline:auto;font-weight:700}
+
+#shade{position:relative;height:clamp(700px,98vh,980px);overflow:hidden;background:#f7b718}
+#shadeCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#shadeCv:active{cursor:grabbing}
+.top{position:absolute;inset:clamp(24px,4.4vw,56px) 0 auto;pointer-events:none}.top h1{max-width:11ch}.top p{margin-top:14px;max-width:31ch;font-weight:500}
+.top nav{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:6px}.top a{pointer-events:auto;color:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:5px;text-decoration-thickness:2px}
+#words{position:absolute;inset:auto 0 clamp(18px,3vw,34px);pointer-events:none}#words .wrap{display:grid;grid-template-columns:minmax(0,340px);gap:14px}#words .wrap>*{pointer-events:auto;justify-self:start}
+#words form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;width:100%}#words form label{display:grid;gap:4px;font-weight:700}
+#words input[type=text]{min-height:54px;width:100%;border:0;border-radius:4px;padding:6px 14px;background:#fff;font:850 22px/1.1 Archivo,sans-serif;font-stretch:112%;text-transform:uppercase}
+
+#wind{--btn:#1c0b2e;padding-block:clamp(40px,5.4vw,76px) clamp(44px,6vw,84px);background:#fff}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 48px;align-items:end;margin-bottom:26px}
+#tunnel{position:relative;height:clamp(380px,60vh,600px);background:#fff;overflow:hidden}
+#windCv,#penCv{position:absolute;inset:0;width:100%;height:100%}#penCv{touch-action:none;cursor:crosshair}
+.desk{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px 56px;margin-top:26px;align-items:start}.desk>div{display:grid;gap:16px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 26px}
+#push{display:grid;gap:7px;margin:6px 0 0;padding:0;list-style:none}#push li{display:grid;grid-template-columns:104px minmax(0,1fr) 46px;gap:12px;align-items:center;font-weight:600}#push i{display:block;height:20px;background:var(--ink);border-radius:2px;min-width:2px}#push .now{font-weight:850}#push .now i{background:#ec3f86}#push b{font-variant-numeric:tabular-nums;text-align:right}
+
+#fly{--btn:#ffd12e;--btnInk:#1c0b2e;--on:#ffd12e;--onInk:#1c0b2e;--line:#fff;--focus:#fff;--rail:#ffffff55;--knob:#fff;position:relative;background:#3a0f16;color:#fff}
+#sky{position:relative;height:clamp(560px,84vh,860px);overflow:hidden}#flyCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#sky::before,#sky::after{content:"";position:absolute;inset:0 0 auto;height:46%;background:radial-gradient(ellipse 88% 100% at 0 0,var(--page,#3a0f16) 15%,transparent);opacity:.92;pointer-events:none;z-index:1}#sky::after{inset:auto 0 0;height:40%;background:linear-gradient(transparent,var(--page,#3a0f16))}#tally,#sky .say{z-index:2}#sky .say{transition:opacity .4s}#sky.flying .say{opacity:0}#sky.flying::before{opacity:.3}
+#sky .say{position:absolute;inset:clamp(26px,4.4vw,56px) 0 auto;pointer-events:none}#sky .say p{margin-top:12px;max-width:37ch;font-weight:500}
+#tally{position:absolute;inset:auto 0 clamp(16px,2.6vw,30px);pointer-events:none}#tally .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 30px}#count{font-size:clamp(38px,6vw,76px);font-variant-numeric:tabular-nums}#say{font-weight:600;font-size:18px;min-height:1.5em}
+#stick{display:flex;gap:10px;pointer-events:auto}#stick button{min-width:76px;min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none}
+#school{padding-block:30px clamp(40px,5vw,70px)}#school .desk{margin-top:0}
+#chart{width:100%;height:150px}#brain{width:100%;height:330px}
+footer{background:#1c0b2e;color:#fff;padding-block:clamp(36px,5vw,64px)}footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 48px}footer p{margin-top:8px;font-size:16px}
+@media(max-width:900px){.top h1{max-width:14ch}.top p{max-width:44ch}#shade{height:max(980px,100svh)}#words .wrap{grid-template-columns:minmax(0,1fr)}.intro,.desk{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr)}#tunnel{height:clamp(340px,52vh,520px)}}
+@media(max-width:560px){body{font-size:16px}#shade{height:max(1000px,100svh)}.seg span{padding-inline:12px}#words form{gap:10px}#sky{height:max(640px,88svh)}.pair{gap:4px 18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header id="shade">
+  <canvas id="shadeCv" role="img" aria-label="A cloud of blue cubes floats in the corner of a room. Lights throw its shadow on a pink wall, a yellow wall and the floor, and each shadow reads differently. Drag to walk round it."></canvas>
+  <p class="none" id="noShade" hidden>This browser can’t draw the sculpture. Try the wind tunnel below.</p>
+  <div class="top"><div class="wrap">
+    <h1>Shadows, wind and rockets</h1>
+    <p>Three more toys made in code by Claude Opus 5.6. This cloud of cubes hides two words. Type your own and the cubes move.</p>
+    <nav aria-label="Demos"><a href="#wind">Wind tunnel</a><a href="#fly">Learning rockets</a></nav>
+  </div></div>
+  <div id="words"><div class="wrap">
+    <form id="wordForm"><label for="wordL">Yellow wall<input id="wordL" type="text" maxlength="9" autocomplete="off" spellcheck="false" value="Night"></label><label for="wordR">Pink wall<input id="wordR" type="text" maxlength="9" autocomplete="off" spellcheck="false" value="Day"></label></form>
+    <div class="row"><fieldset class="seg" id="floorSet" aria-label="Shadow on the floor"><label><input type="radio" name="floor" id="fHeart" value="heart" checked><span>Heart</span></label><label><input type="radio" name="floor" id="fStar" value="star"><span>Star</span></label><label><input type="radio" name="floor" id="fMoon" value="moon"><span>Moon</span></label></fieldset></div>
+    <div class="row" id="views" role="group" aria-label="Where to stand"><button class="quiet" data-v="l">Face yellow</button><button class="quiet" data-v="r">Face pink</button><button class="quiet" data-v="t">From above</button><button class="quiet" data-v="c" aria-pressed="true">Corner</button><button class="quiet" id="keep" hidden>Save picture</button></div>
+  </div></div>
+</header>
+
+<main>
+<section id="wind">
+  <div class="wrap intro"><h2>Draw anything and feel the wind</h2><p>Every stripe is a layer of air blowing from the left. Draw straight on the tunnel. Close a loop and it fills in solid.</p></div>
+  <div id="tunnel"><canvas id="windCv" role="img" aria-label="Coloured stripes of air flowing round a shape and curling into swirls behind it"></canvas><canvas id="penCv" aria-label="Draw here with a mouse or finger"></canvas><p class="none" id="noWind" hidden>This browser can’t run the wind tunnel.</p></div>
+  <div class="wrap desk">
+    <div>
+      <div class="row" id="shapes" role="group" aria-label="Shapes to start from"></div>
+      <div class="pair"><label class="slide" for="speed">Wind speed<input type="range" id="speed" min="0" max="100" value="70"></label><label class="slide" for="tilt"><span>Tilt <b id="tiltOut">0°</b></span><input type="range" id="tilt" min="-45" max="45" value="0"></label></div>
+      <div class="row"><fieldset class="seg" id="viewSet" aria-label="What the colours show"><label><input type="radio" name="see" id="see0" value="0" checked><span>Ink</span></label><label><input type="radio" name="see" id="see1" value="1"><span>Speed</span></label><label><input type="radio" name="see" id="see2" value="2"><span>Pressure</span></label></fieldset><button id="undo" class="quiet" disabled>Undo</button><button id="wipe" class="quiet">Clear</button><button id="windStop" class="quiet">Pause</button></div>
+    </div>
+    <div><h3>How hard the air pushes it back</h3><p>A ball of the same height counts as 1.0.</p><ul id="push"></ul><p id="lift" role="status"></p></div>
+  </div>
+</section>
+
+<section id="fly">
+  <div id="sky"><canvas id="flyCv" role="img" aria-label="144 rockets coming down on a field of landing pads. Drag to look around."></canvas><p class="none" id="noFly" hidden>This browser can’t draw the rockets.</p>
+    <div class="say"><div class="wrap"><h2>Nobody told them how to land</h2><p>144 rockets start with random brains and crash. The ones that crash least shape the next try, and so on.</p></div></div>
+    <div id="tally"><div class="wrap"><div><div id="count" class="big">Try 1</div><p id="say" role="status"></p></div><div id="stick" hidden><button data-k="l" aria-label="Lean left">Left</button><button data-k="u" aria-label="Fire the engine">Engine</button><button data-k="r" aria-label="Lean right">Right</button></div></div></div>
+  </div>
+  <div id="school"><div class="wrap desk">
+    <div>
+      <div class="row"><button id="mine">Fly one yourself</button><button id="more" class="quiet">Practise 10 more tries</button><button id="flyStop" class="quiet">Pause</button><button id="reset" class="quiet">Forget everything</button></div>
+      <div class="row"><fieldset class="seg" id="worldSet" aria-label="World"><label><input type="radio" name="world" id="wMars" value="mars" checked><span>Mars</span></label><label><input type="radio" name="world" id="wEarth" value="earth"><span>Earth</span></label><label><input type="radio" name="world" id="wMoon" value="moon"><span>Moon</span></label></fieldset><fieldset class="seg" id="paceSet" aria-label="Speed"><label><input type="radio" name="pace" id="p1" value="1"><span>1×</span></label><label><input type="radio" name="pace" id="p2" value="2" checked><span>2×</span></label><label><input type="radio" name="pace" id="p4" value="4"><span>4×</span></label></fieldset></div>
+      <label class="slide" for="gale">Side wind<input type="range" id="gale" min="0" max="100" value="0"></label>
+      <div><b id="chartLab">Landed safely, try by try</b><canvas id="chart" role="img" aria-label="Bar chart of the share of rockets that landed on each try"></canvas></div>
+    </div>
+    <div><b>Inside the pink rocket’s brain, live</b><canvas id="brain" role="img" aria-label="Two small networks: distance, drift, tilt and spin decide the steering; height, fall speed, distance and tilt decide the engine"></canvas></div>
+  </div></div>
+</section>
+</main>
+<footer><div class="wrap">
+  <div><h3>The sculpture</h3><p>The shadows are real: three lamps shine through the same cubes. Stand where a lamp is and the cubes line up into its word.</p></div>
+  <div><h3>The wind</h3><p>The page solves the motion of the air itself, thousands of points at a time. It is a flat, two-dimensional tunnel, so the numbers compare shapes and are not road-test figures.</p></div>
+  <div><h3>The rockets</h3><p>The first brains are random numbers. No landing is ever shown to them, only a score. Move a trained class from Mars to the Moon and they have to learn again.</p></div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="shade-core.js"></script>
+<script src="shade.js"></script>
+<script src="wind.js"></script>
+<script src="rocket-core.js"></script>
+<script src="rocket.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

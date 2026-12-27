@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four more demos</title>
+<meta name="claude:search" content="A second playable showcase made in code: a planetarium with the real sky for seventeen cities and any date, including solar eclipses; a falling-sand world with a volcano, water, fire and seeds that grow; a band that turns a line you draw into a song; and a vertical short video that squeezes Earth's history into one day. Bold colour bands. Also: star map, powder toy, music maker, explainer short.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#081521;color:#fff;font:400 17px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Gabarito,"Trebuchet MS",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(32px,4.4vw,48px)}
+p{margin:0;max-width:62ch;text-wrap:pretty}canvas,video{display:block}
+button,input,select{font:inherit}
+button,.seg span,select,input[type=date]{font-weight:600;font-size:16px}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:var(--btn);color:var(--btnInk);cursor:pointer;transition:transform .12s}
+button:active{transform:translateY(2px)}button.quiet{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button[aria-pressed=true]{background:var(--on);color:var(--onInk);box-shadow:none}
+select,input[type=date]{min-height:44px;border:0;border-radius:12px;padding:8px 12px;background:var(--seg);color:inherit;color-scheme:dark}select option{color:#111;background:#fff}
+:focus-visible{outline:3px solid var(--focus,#fff);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:0;margin:0;padding:4px;border-radius:14px;background:var(--seg);flex-wrap:wrap}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}.seg span{display:flex;gap:8px;align-items:center;min-height:40px;padding:4px 14px;border-radius:10px}.seg i{width:16px;height:16px;border-radius:5px;flex:none}
+.seg input:checked+span{background:var(--on);color:var(--onInk)}.seg input:focus-visible+span{outline:3px solid var(--focus,#fff);outline-offset:2px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--rail)}input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--rail)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--on);border:4px solid #fff}input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--on);border:4px solid #fff}
+.band{padding-block:clamp(44px,6vw,84px)}.wrap{width:min(1240px,100% - max(10vw,32px));margin-inline:auto}
+.lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:10px clamp(22px,3vw,44px);align-items:end;margin-bottom:clamp(20px,3vw,34px)}
+.say{font-weight:600}
+
+#sky{--btn:#fff;--btnInk:#081521;--on:#ff8f7a;--onInk:#2a0c06;--seg:#ffffff24;--rail:#ffffff40;position:relative;height:clamp(660px,94vh,900px);overflow:hidden;background:#081521}
+#skyCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#skyCv:active{cursor:grabbing}
+.head{position:absolute;inset:clamp(22px,4vw,46px) 0 auto;pointer-events:none}.head p{margin-top:12px;max-width:46ch;font-weight:500}
+.head nav{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:8px;pointer-events:auto}.head a{color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:5px;text-decoration-thickness:2px}
+.day .head{color:#081521}
+#skyBar{position:absolute;inset:auto 0 clamp(14px,2.4vw,26px);pointer-events:none}
+#skyBar .wrap>div{pointer-events:auto;background:#081521;border-radius:20px;padding:14px 16px;display:grid;gap:10px}
+.when{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px 14px;align-items:center}.when output{font:600 20px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums;min-width:82px;text-align:right}
+.zoom button{width:48px;padding:0;font-size:22px}
+
+#sandSec{--btn:#2b1a08;--btnInk:#fff;--on:#2b1a08;--onInk:#fff;--seg:#2b1a0820;--focus:#2b1a08;--rail:#2b1a0840;background:#f6c050;color:#2b1a08}
+#sand{width:100%;aspect-ratio:16/9;border-radius:20px;touch-action:none;cursor:crosshair;background:#9fd4e4}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;margin-block:16px;align-items:center}
+
+#tuneSec{--btn:#431030;--btnInk:#fff;--on:#431030;--onInk:#fff;--seg:#43103020;--focus:#431030;background:#f9a9bd;color:#431030}
+#tune{width:100%;aspect-ratio:20/9;border-radius:20px;touch-action:none;cursor:crosshair;background:#fff3ee}
+
+#shortSec{--btn:#fff;--btnInk:#17120f;background:#17120f}
+.reel{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+video{width:100%;aspect-ratio:9/16;border-radius:22px;background:#000}
+.hours{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+.hours li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;align-items:baseline}.hours .num{font-size:24px;font-variant-numeric:tabular-nums}
+.hours i{grid-column:1/-1;height:7px;border-radius:9px;background:linear-gradient(90deg,#ff8f5a var(--p),#ffffff1f var(--p))}
+footer{background:#081521;padding-block:clamp(32px,4vw,52px);color:#cddbe6}footer .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(18px,3vw,40px)}footer b{display:block;color:#fff;font:800 20px/1.2 Gabarito,sans-serif;margin-bottom:6px}footer p{font-size:15px}
+@media(max-width:900px){.lead,.tools{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.reel{grid-template-columns:minmax(0,1fr)}video{max-width:380px;margin-inline:auto}.when{display:flex;flex-wrap:wrap}.when select,.when input[type=date]{flex:1 1 120px}.when .slide{flex:1 1 calc(100% - 104px)}.when output{flex:none;width:86px}}
+@media(max-width:560px){body{font-size:16px}#sky{height:max(780px,96svh)}.head p{font-size:16px}#skyBar .wrap>div{padding:12px}.seg span{padding-inline:11px}#sand{aspect-ratio:4/3}#tune{aspect-ratio:1/1}footer .wrap{grid-template-columns:minmax(0,1fr)}.hours li{grid-template-columns:minmax(0,1fr)}#moments{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding-inline:12px}#moments button{flex:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}}
+</style>
+</head>
+<body>
+<header id="sky">
+  <canvas id="skyCv" role="img" aria-label="The night sky as seen from the chosen city. Drag to look around."></canvas>
+  <div class="head"><div class="wrap">
+    <h1>Four more things to play with</h1>
+    <p>This is the real sky, worked out for your chosen city and minute. Drag to look around.</p>
+    <nav aria-label="Demos"><a href="#sandSec">Pocket world</a><a href="#tuneSec">Draw a song</a><a href="#shortSec">Short video</a></nav>
+  </div></div>
+  <div id="skyBar"><div class="wrap"><div>
+    <p class="say" id="upNow" aria-live="off"></p>
+    <div class="when"><select id="city" aria-label="City"></select><input type="date" id="date" min="1950-01-01" max="2099-12-31" aria-label="Date"><input class="slide" type="range" id="clock" min="0" max="1439" step="1" aria-label="Time of day"><output id="clockOut" for="clock"></output></div>
+    <div class="row" id="moments"><button data-m="now">Tonight</button><button class="quiet" id="spin" aria-pressed="false">Let the night pass</button><button class="quiet" data-m="dallas">Eclipse, Dallas 2024</button><button class="quiet" data-m="luxor">Eclipse, Luxor 2027</button><button class="quiet" data-m="meet">Jupiter meets Saturn, 2020</button><span class="row zoom"><button class="quiet" id="zin" aria-label="Zoom in">+</button><button class="quiet" id="zout" aria-label="Zoom out">−</button></span></div>
+  </div></div></div>
+</header>
+
+<main>
+<section id="sandSec" class="band"><div class="wrap">
+  <div class="lead"><h2>A pocket world with its own physics</h2><p>Pour, burn, flood and plant. Every grain follows a few simple rules, and the rest just happens: lava turns to stone in water, seeds grow into trees, ice melts.</p></div>
+  <div class="tools"><fieldset class="seg" id="mats" aria-label="Material"></fieldset>
+  <div class="row"><button id="erupt">Erupt</button><button id="rain" class="quiet">Rain</button><button id="fresh" class="quiet">Start again</button><button id="clear" class="quiet">Empty</button></div></div>
+  <canvas id="sand" role="img" aria-label="A small landscape made of grains. Draw on it with the chosen material."></canvas>
+</div></section>
+
+<section id="tuneSec" class="band"><div class="wrap">
+  <div class="lead"><h2>Draw a line and get a band</h2><p>High is high, low is low. The program finds the chords that suit your line, then writes the bass, drums and backing around it.</p></div>
+  <canvas id="tune" role="img" aria-label="Draw a melody from left to right"></canvas>
+  <div class="tools"><div class="row"><button id="tPlay">Play</button><button id="tNew" class="quiet">Surprise me</button><button id="tWipe" class="quiet">Clear</button><span class="say" id="tSay" aria-live="polite"></span></div>
+  <fieldset class="seg" id="styles" aria-label="Style"></fieldset></div>
+</div></section>
+
+<section id="shortSec" class="band"><div class="wrap reel">
+  <video id="vid" src="earth-in-a-day.mp4" controls playsinline preload="metadata" poster="poster.jpg"></video>
+  <div><h2>Earth’s whole history in one day</h2><p style="margin-top:14px">A finished vertical short: script, drawings, animation, sound effects and music, all made in code. If the planet’s 4.54 billion years were a single day, this is when things would happen.</p><ol class="hours" id="hours"></ol></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><b>The sky</b><p>Checked against published times: it puts the 2024 Dallas eclipse within about a minute. The Sun, Moon, planets and 182 bright stars are real positions; the faint dust in the Milky Way is texture.</p></div>
+  <div><b>The pocket world</b><p>About 32,000 squares, each looking only at its neighbours, up to 60 times a second.</p></div>
+  <div><b>The band</b><p>It tries every four-chord loop in the key and keeps the best fit. All sound is synthesised live.</p></div>
+  <div><b>The short</b><p>Dates are rounded scientific estimates. The video is a normal MP4 file, 1080 by 1920.</p></div>
+</div></footer>
+
+<script src="sky-core.js"></script>
+<script src="sky.js"></script>
+<script src="sand-core.js"></script>
+<script src="sand.js"></script>
+<script src="tune-core.js"></script>
+<script src="tune.js"></script>
+<script>
+{ const A = 4540, ev = [[4540, 'Earth forms, molten', '4.54 billion years ago'], [3700, 'First signs of life', 'about 3.7 billion years ago'], [2400, 'Oxygen fills the air', 'about 2.4 billion years ago'], [720, 'The whole planet freezes', 'about 720 million years ago'], [575, 'First animals', 'about 575 million years ago'], [230, 'First dinosaurs', 'about 230 million years ago'], [66, 'The asteroid', '66 million years ago'], [.3, 'Us', 'about 300,000 years ago']];
+  const clock = m => { const s = Math.min(86399, Math.floor((1 - m / A) * 86400)), h = s / 3600 | 0, q = s / 60 % 60 | 0; return `${(h + 11) % 12 + 1}:${String(q).padStart(2, '0')}${m < 1 ? ':' + String(s % 60).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`; };
+  document.getElementById('hours').innerHTML = ev.map(([m, a, b]) => `<li><span class="num">${clock(m)}</span><span><b>${a}</b>, ${b}</span><i style="--p:${Math.max(.4, (1 - m / A) * 100).toFixed(2)}%"></i></li>`).join(''); }
+</script>
+</body>
+</html>

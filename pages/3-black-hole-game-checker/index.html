@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Black hole, game, checker</title>
+<meta name="claude:search" content="A third playable showcase made in code: a black hole that bends light with real physics, where a cat in a submarine hovers near the edge and time slows down; an arcade game in which the same cat dives nine lives deep to fetch a plastic bag from the sea floor; and a checker that reads a vertical video in the browser and reports still stretches, cuts, loudness and cover ideas. Also: ray tracer, gravitational lensing, diving game, video analyser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;800;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:dark}
+body{margin:0;background:#05060f;color:#fff;font:400 17px/1.5 Rubik,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:clamp(24px,3vw,32px)}
+p{margin:0;max-width:62ch;text-wrap:pretty}canvas,video{display:block}[hidden]{display:none!important}
+button,input,.pick{font:600 16px/1.2 Rubik,"Segoe UI",system-ui,sans-serif}
+button,.pick{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:var(--btn);color:var(--btnInk);cursor:pointer;transition:transform .12s}
+button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+button.quiet{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button[aria-pressed=true]{background:var(--on);color:var(--onInk);box-shadow:none}
+:focus-visible{outline:3px solid var(--focus,#fff);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.band{padding-block:clamp(44px,6vw,84px)}.wrap{width:min(1240px,100% - max(10vw,32px));margin-inline:auto}
+.lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:10px clamp(22px,3vw,44px);align-items:end;margin-bottom:clamp(20px,3vw,34px)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#a9dfe6,#ffc83a 45%,#f4513f 75%,#4a0d10)}input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#a9dfe6,#ffc83a 45%,#f4513f 75%,#4a0d10)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#f4513f;border:4px solid #fff}input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#f4513f;border:4px solid #fff}
+
+#hole{--btn:#fff;--btnInk:#05060f;--on:#ffc83a;--onInk:#1b1200;position:relative;height:clamp(660px,96vh,920px);overflow:hidden;background:#05060f}
+#holeCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#holeCv:active{cursor:grabbing}#holeCv:focus-visible{outline-offset:-6px}
+.head{position:absolute;inset:clamp(22px,4vw,46px) 0 auto;pointer-events:none}.head h1{max-width:15ch}.head p{margin-top:14px;max-width:40ch;font-weight:500;text-shadow:0 0 14px #05060f,0 0 4px #05060f}
+.head nav{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:8px;pointer-events:auto}.head a{color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:5px;text-decoration-thickness:2px}
+#holeBar{position:absolute;inset:auto 0 clamp(14px,2.4vw,26px);pointer-events:none}
+#holeBar .wrap>div{pointer-events:auto;background:#05060fe6;border-radius:24px;padding:14px 18px;display:grid;grid-template-columns:88px minmax(0,.8fr) minmax(0,1.35fr);gap:10px 20px;align-items:center}
+#port{width:88px;height:88px}.facts{font-weight:500;line-height:1.35}.facts b{display:block;font-weight:900;font-size:clamp(24px,2.7vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.near{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px;font-weight:500}
+#noGl{position:absolute;inset:40% 16px auto;text-align:center;margin:auto}
+
+#diveSec{--btn:#ffc83a;--btnInk:#221500;--on:#06203a;--onInk:#fff;background:#0a84ad;color:#fff}
+#stage{position:relative;border-radius:26px;overflow:hidden;border:10px solid #06314d;background:#06314d}
+#dive{width:100%;aspect-ratio:16/9;border-radius:16px;outline-offset:-6px;touch-action:pan-y}.playing #dive{touch-action:none;cursor:crosshair}
+#diveCard{position:absolute;inset:auto auto 22px 22px;width:min(430px,100% - 44px);background:#fff;color:#0b1030;border-radius:20px;padding:22px 24px;display:grid;gap:14px;--btn:#f4513f;--btnInk:#fff;--focus:#0b1030}#diveCard p{font-size:16px}
+#dFacts{margin:0;display:grid;gap:4px}#dFacts div{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #0b103014;padding-bottom:4px}#dFacts dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+#dBoost{display:none;position:absolute;right:52px;bottom:18px;width:92px;height:92px;border-radius:50%;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){.playing #dBoost{display:inline-flex}}
+#diveSec .under{margin-top:16px;justify-content:space-between}#diveSec .under button{background:#06314d;color:#fff}
+
+#checkSec{--btn:#0b1030;--btnInk:#fff;--on:#e23b2a;--onInk:#fff;--focus:#0b1030;background:#ffd84d;color:#0b1030;transition:background .15s}#checkSec.over{background:#fff1b0}
+.bench{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(22px,3.4vw,48px);align-items:start}
+.screen{position:relative;border-radius:26px;overflow:hidden;background:#0b1030;border:8px solid #0b1030}#player{width:100%;aspect-ratio:9/16;border-radius:18px;background:#0b1030}
+#masks{position:absolute;inset:0;pointer-events:none}#masks i{position:absolute;background:#e23b2a8c}#masks i:nth-child(1){inset:0 0 auto;height:7.8%}#masks i:nth-child(2){inset:78.1% 0 0}#masks i:nth-child(3){top:44.8%;bottom:21.9%;right:0;width:12%}
+.screen+button{width:100%;margin-top:12px}
+#vName{font-weight:500;overflow-wrap:anywhere}#verdict{margin:4px 0 14px;font-variant-numeric:tabular-nums}
+#report{list-style:none;margin:0;padding:0;display:grid}#report li{display:grid;grid-template-columns:28px minmax(0,150px) minmax(0,130px) minmax(0,1fr);gap:2px 14px;align-items:center;padding:9px 0;border-top:2px solid #0b10301f}
+#report svg{width:28px;height:28px;border-radius:50%;background:#0b1030;stroke:#ffd84d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}#report .look svg{background:#e23b2a;stroke:#fff}#report .info svg{background:none;stroke:#0b1030;box-shadow:inset 0 0 0 2px #0b1030}
+#report b{font-weight:600}#report strong{font-weight:800;font-variant-numeric:tabular-nums}
+#line{width:100%;height:296px;border-radius:18px;margin-top:clamp(20px,3vw,32px);cursor:pointer;touch-action:pan-y}
+#coverBox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px clamp(22px,3.4vw,48px);margin-top:clamp(20px,3vw,32px);align-items:center}
+#covers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#covers button{background:none;color:inherit;padding:0;display:grid;gap:6px;justify-items:center}#covers canvas{width:100%;border-radius:14px}
+footer{padding-block:clamp(32px,4vw,52px);color:#cfd3e6}footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(18px,3vw,40px)}footer b{display:block;color:#fff;font-weight:800;font-size:20px;margin-bottom:6px}footer p{font-size:15px}
+@media(max-width:900px){.lead,#coverBox{grid-template-columns:minmax(0,1fr)}.bench{grid-template-columns:minmax(0,220px) minmax(0,1fr)}#report li{grid-template-columns:28px minmax(0,1fr) auto}#report span{grid-column:2/-1;font-size:16px}#holeBar .wrap>div{grid-template-columns:88px minmax(0,1fr)}.ctl{grid-column:1/-1}footer .wrap{grid-template-columns:minmax(0,1fr)}#dive{aspect-ratio:4/3}}
+@media(max-width:560px){body{font-size:16px}#hole{height:max(760px,96svh)}.head p{font-size:16px}#holeBar .wrap>div{padding:12px;gap:8px 14px}#port{width:68px;height:68px}#holeBar .wrap>div{grid-template-columns:68px minmax(0,1fr)}.ctl button{flex:1 1 40%;padding-inline:10px}#dive{aspect-ratio:auto;height:min(76svh,640px)}#stage{border-width:6px;border-radius:20px}#diveCard{inset:auto 12px 12px;width:auto;padding:18px}#dBoost{right:46px}.bench{grid-template-columns:minmax(0,1fr)}.screen{max-width:260px;margin-inline:auto}#covers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}}
+</style>
+</head>
+<body>
+<header id="hole">
+  <canvas id="holeCv" role="img" aria-label="A black hole with a glowing disc, and a small submarine hovering beside it. Drag or use the arrow keys to look around."></canvas>
+  <p id="noGl" hidden>This browser can’t draw the black hole. The other two demos below still work.</p>
+  <div class="head"><div class="wrap">
+    <h1>A black hole, a game and a video checker</h1>
+    <p>All made in code by Claude Opus 5.6. Here, the path of light is worked out for every dot on the screen as gravity bends it. Drag to look around.</p>
+    <nav aria-label="Demos"><a href="#diveSec">Play the game</a><a href="#checkSec">Check a video</a></nav>
+  </div></div>
+  <div id="holeBar"><div class="wrap"><div>
+    <canvas id="port" width="176" height="176" role="img" aria-label="The cat at the porthole"></canvas>
+    <p class="facts" id="ringNote" hidden><b>That ring is the cat</b> Its light comes round every side of the hole to reach you. Drag a little and it breaks into two cats.</p>
+    <p class="facts" id="facts">1 hour on board is <b id="hourOut">1 hour</b> at home. Hovering here takes <span id="pushOut"></span> g of thrust.</p>
+    <div class="ctl"><label class="near" for="closer"><span>Far</span><input type="range" id="closer" min="0" max="1" step=".001" aria-label="How close the cat hovers"><span>Near the edge</span></label>
+    <div class="row"><button id="year7">7 years an hour</button><button id="safe" class="quiet">Back to safety</button><button id="ring" class="quiet" aria-pressed="false">Cat behind the hole</button><button id="bendBtn" class="quiet" aria-pressed="false">Straight light</button></div></div>
+  </div></div></div>
+</header>
+
+<main>
+<section id="diveSec" class="band"><div class="wrap">
+  <div class="lead"><h2>The cat from the shorts, now in a game</h2><p>Same cat, same submarine, same sea animals. Ledges, traps and music are new, and every one of the 300 seas can be finished: a computer player did.</p></div>
+  <div id="stage"><canvas id="dive" tabindex="0" role="img" aria-label="Game: steer the submarine down through the sea"></canvas>
+    <div id="diveCard"><h3 id="dTitle">Nine lives down</h3><p id="dText"></p><dl id="dFacts" hidden></dl><div class="row" id="dBtns"></div></div>
+    <button id="dBoost">Boost</button></div>
+  <div class="row under"><div class="row"><button id="dPause" disabled>Pause</button><button id="dSound" aria-pressed="false">Sound on</button></div><button id="dAuto">Watch the computer play</button></div>
+</div></section>
+
+<section id="checkSec" class="band"><div class="wrap">
+  <div class="lead"><h2>Check a short before you post it</h2><div class="row"><label class="pick" for="file">Choose a video</label><input type="file" id="file" accept="video/*" style="position:absolute;opacity:0;width:1px;height:1px"><p>or drop one anywhere on the yellow. It stays on your computer.</p></div></div>
+  <div class="bench">
+    <div><div class="screen"><video id="player" controls playsinline preload="metadata"></video><div id="masks" hidden><i></i><i></i><i></i></div></div><button id="coverUp" class="quiet" aria-pressed="false">Show what buttons cover</button></div>
+    <div><p id="vName">how-big-is-space.mp4, a sample</p><h3 id="verdict" aria-live="polite">Loading the sample…</h3><ul id="report"></ul></div>
+  </div>
+  <canvas id="line" tabindex="0" role="img" aria-label="Timeline of the video with its movement and loudness. Click to jump."></canvas>
+  <div id="coverBox" hidden><div><h3>Cover ideas</h3><p>The clearest, most colourful moments. Pick the same time in the app when you post.</p></div><div id="covers"></div></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><b>The black hole</b><p>It is as heavy as 4.3 million Suns, like the one in the middle of our galaxy, and doesn’t spin. The bent light, the brighter side of the disc and the slow time follow Einstein’s equations; the stars are made up. The cat is drawn far too big, and its rockets don’t exist.</p></div>
+  <div><b>The game</b><p>Depths shown for the scuba limit, penguin, whale, Titanic, trench and snailfish are real, rounded records. The rest is made up.</p></div>
+  <div><b>The checker</b><p>Loudness follows the broadcast standard BS.1770. The covered areas are rough, because each app moves its buttons now and then.</p></div>
+</div></footer>
+
+<script src="cast.js"></script>
+<script src="hole.js"></script>
+<script src="game-core.js"></script>
+<script src="game.js"></script>
+<script src="check-core.js"></script>
+<script src="check.js"></script>
+</body>
+</html>
